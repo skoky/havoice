@@ -74,6 +74,28 @@ impl Pcm {
         Ok(sink.as_slice().to_vec())
     }
 
+    /// Encode as a 16-bit mono PCM WAV file (for saving; the device itself doesn't play WAV).
+    pub fn to_wav(&self) -> Vec<u8> {
+        let data_len = (self.samples.len() * 2) as u32;
+        let mut wav = Vec::with_capacity(44 + data_len as usize);
+        wav.extend(b"RIFF");
+        wav.extend((36 + data_len).to_le_bytes());
+        wav.extend(b"WAVEfmt ");
+        wav.extend(16u32.to_le_bytes());
+        wav.extend(1u16.to_le_bytes()); // PCM
+        wav.extend(1u16.to_le_bytes()); // mono
+        wav.extend(self.rate.to_le_bytes());
+        wav.extend((self.rate * 2).to_le_bytes()); // bytes per second
+        wav.extend(2u16.to_le_bytes()); // block align
+        wav.extend(16u16.to_le_bytes()); // bits per sample
+        wav.extend(b"data");
+        wav.extend(data_len.to_le_bytes());
+        for s in &self.samples {
+            wav.extend(s.to_le_bytes());
+        }
+        wav
+    }
+
     /// Parse a 16-bit PCM WAV (mono, or the left channel of stereo).
     pub fn from_wav(bytes: &[u8]) -> Result<Self> {
         ensure!(
@@ -154,6 +176,9 @@ mod tests {
         let back = Pcm::from_wav(&wav).unwrap();
         assert_eq!(back.rate, 8000);
         assert_eq!(back.samples, pcm.samples);
+        // the test's hand-built header has 0 as the RIFF size; ours fills it in
+        assert_eq!(pcm.to_wav()[8..], wav[8..]);
+        assert_eq!(Pcm::from_wav(&pcm.to_wav()).unwrap().samples, pcm.samples);
         assert_eq!(&back.to_flac().unwrap()[..4], b"fLaC");
     }
 }

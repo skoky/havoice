@@ -31,6 +31,9 @@
 //!   firmware plays FLAC and MP3, not WAV).
 //! * [`tts`] - text-to-speech with a choice of voice.
 //! * [`wake_word`] - check microWakeWord models, build them into firmware, watch detections.
+//! * [`live`] - endless audio (decoded radio, generated sound) streamed to the device as FLAC.
+//! * [`voice`] - the device as a voice satellite: its microphone streams to this program after
+//!   a wake word, and replies play on its speaker.
 //! * [`improv`] - Wi-Fi setup over the USB cable (Improv Serial); [`serial`] - the USB log.
 //! * [`discover`] - mDNS discovery; [`serve`] - the one-file HTTP server the device streams from.
 //! * [`api::Client`] and [`proto`] - the raw ESPHome API for everything else.
@@ -56,9 +59,11 @@ pub mod audio;
 pub mod device;
 pub mod discover;
 pub mod improv;
+pub mod live;
 pub mod serial;
 pub mod serve;
 pub mod tts;
+pub mod voice;
 pub mod wake_word;
 
 pub use audio::Pcm;
